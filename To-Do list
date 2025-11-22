@@ -1,0 +1,99 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MAX_TASKS 10
+#define TASK_LENGTH 100
+
+// Function declarations
+void addTask(char tasks[MAX_TASKS][TASK_LENGTH], int *taskCount);
+void removeTask(char tasks[MAX_TASKS][TASK_LENGTH], int *taskCount);
+void viewTasks(char tasks[MAX_TASKS][TASK_LENGTH], int taskCount);
+
+int main() {
+    char tasks[MAX_TASKS][TASK_LENGTH];  // Array to store tasks
+    int taskCount = 0;                   // Number of tasks currently in the list
+    int choice;
+
+    while (1) {
+        printf("\n=== To-Do List ===\n");
+        printf("1. Add Task\n");
+        printf("2. Remove Task\n");
+        printf("3. View Tasks\n");
+        printf("4. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+        getchar();  // to consume the newline character left by scanf
+
+        switch (choice) {
+            case 1:
+                addTask(tasks, &taskCount);
+                break;
+            case 2:
+                removeTask(tasks, &taskCount);
+                break;
+            case 3:
+                viewTasks(tasks, taskCount);
+                break;
+            case 4:
+                printf("Exiting the program...\n");
+                return 0;
+            default:
+                printf("Invalid choice, please try again.\n");
+        }
+    }
+
+    return 0;
+}
+
+// Function to add a task to the list
+void addTask(char tasks[MAX_TASKS][TASK_LENGTH], int *taskCount) {
+    if (*taskCount >= MAX_TASKS) {
+        printf("Task list is full! Cannot add more tasks.\n");
+        return;
+    }
+
+    printf("Enter the task: ");
+    fgets(tasks[*taskCount], TASK_LENGTH, stdin);
+    tasks[*taskCount][strcspn(tasks[*taskCount], "\n")] = '\0'; // Remove newline character from input
+    (*taskCount)++;
+    printf("Task added successfully!\n");
+}
+
+// Function to remove a task from the list
+void removeTask(char tasks[MAX_TASKS][TASK_LENGTH], int *taskCount) {
+    if (*taskCount == 0) {
+        printf("No tasks to remove.\n");
+        return;
+    }
+
+    int taskIndex;
+    viewTasks(tasks, *taskCount);
+    printf("Enter the task number to remove: ");
+    scanf("%d", &taskIndex);
+    getchar(); // to consume the newline character left by scanf
+
+    if (taskIndex < 1 || taskIndex > *taskCount) {
+        printf("Invalid task number!\n");
+        return;
+    }
+
+    // Shift tasks to remove the selected one
+    for (int i = taskIndex - 1; i < *taskCount - 1; i++) {
+        strcpy(tasks[i], tasks[i + 1]);
+    }
+    (*taskCount)--;
+    printf("Task removed successfully!\n");
+}
+
+// Function to view all tasks
+void viewTasks(char tasks[MAX_TASKS][TASK_LENGTH], int taskCount) {
+    if (taskCount == 0) {
+        printf("No tasks to show.\n");
+        return;
+    }
+
+    printf("\nList of Tasks:\n");
+    for (int i = 0; i < taskCount; i++) {
+        printf("%d. %s\n", i + 1, tasks[i]);
+    }
+}
